@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+Released as `v0.1.0`.
+
 ### Added
 
 - `Notification` describes a push once for every platform: title, body, badge, sound, category, thread, collapse key, Android channel, priority, TTL (with `NoStore`), custom data, silent delivery and mutable content.
