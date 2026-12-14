@@ -1,0 +1,12 @@
+# Changelog
+
+## [Unreleased]
+
+### Added
+
+- `Notification` describes a push once for every platform: title, body, badge, sound, category, thread, collapse key, Android channel, priority, TTL (with `NoStore`), custom data, silent delivery and mutable content.
+- `Sender` sends to one device token and returns a `Result` whose `Status` is `Sent`, `Unregistered` (delete the token), `Retryable` (with `RetryAfter`) or `Failed`. Push service rejections are `*Error` values with the HTTP status and the service's reason.
+- `Router` sends to many `Target` values through the `Sender` named by each target's provider, with bounded concurrency through `conc` and optional retries through `resil` that honor Retry-After. `Results.Unregistered` lists the tokens to delete.
+- `apns` sends to iOS, iPadOS and macOS over HTTP/2 with an ES256 provider token signed by a .p8 key, replaced every 50 minutes, or with a TLS client certificate. It sets apns-topic, apns-push-type, apns-priority, apns-expiration and apns-collapse-id, and supports VoIP pushes to PushKit tokens.
+- `fcm` sends through the FCM HTTP v1 API with a service account: an RS256 JWT assertion is exchanged for an OAuth 2.0 access token, cached until five minutes before it expires and fetched once for concurrent callers.
+- `wns` sends toast and raw notifications to Windows channel URIs, with an access token from Microsoft Entra ID or, for UWP apps, the legacy login.live.com flow.
