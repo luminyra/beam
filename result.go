@@ -103,6 +103,7 @@ type Error struct {
 	Message string
 }
 
+// Error returns the rejection as one line, such as "beam: apns: HTTP 400 BadDeviceToken".
 func (e *Error) Error() string {
 	msg := fmt.Sprintf("beam: %s: HTTP %d", e.Provider, e.StatusCode)
 	if e.Reason != "" {
