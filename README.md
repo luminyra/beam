@@ -1,4 +1,4 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/beam/logo.webp" alt="The beam logo." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/beam/logo.webp" alt="A radio transmitter with a teal antenna and brass dial." width="96" height="96">
 
 # beam
 
@@ -15,7 +15,7 @@ beam sends push notifications to devices that are not connected to your service,
 - **Fan-out.** A `Router` sends to many devices with bounded concurrency, picks the provider of each token and retries temporary failures, honoring `Retry-After`.
 
 <p align="center">
-  <img src="https://images.luminyra.dev/luminyra/github/beam/cover.webp" alt="The beam cover." width="640">
+  <img src="https://images.luminyra.dev/luminyra/github/beam/cover.webp" alt="A radio transmitter sends a signal beside a small envelope." width="640">
 </p>
 
 ## Contents
@@ -96,6 +96,8 @@ Store each device token with the name of the provider that issued it. The names 
 ## Common tasks
 
 ### Act on results
+
+<p align="center"><a href="https://images.luminyra.dev/luminyra/github/beam/demo.webp"><img src="https://images.luminyra.dev/luminyra/github/beam/demo.webp" alt="An app sends a notification through APNs. Acceptance by APNs does not confirm delivery to the device." width="760"></a></p>
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
