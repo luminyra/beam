@@ -146,13 +146,13 @@ On Android, send a high-priority data message with `Silent: true, Priority: beam
 
 ### Configure the providers
 
-Each provider's `Config` carries `yaml`, `json` and `env` tags for `github.com/luminyra/conf`, marks secrets with `secret:"true"` and has a `Validate` method. Nest them in your service configuration:
+Each provider's `Config` carries `toml`, `json` and `env` tags for `github.com/luminyra/conf`, marks secrets with `secret:"true"` and has a `Validate` method. Nest them in your service configuration:
 
 ```go
 type Config struct {
-	APNs apns.Config `yaml:"apns" env:"APNS"` // APNS_TOPIC, APNS_TEAM_ID, APNS_KEY_ID, APNS_KEY
-	FCM  fcm.Config  `yaml:"fcm" env:"FCM"`   // FCM_CREDENTIALS, FCM_CHANNEL
-	WNS  wns.Config  `yaml:"wns" env:"WNS"`   // WNS_TENANT_ID, WNS_CLIENT_ID, WNS_CLIENT_SECRET
+	APNs apns.Config `toml:"apns" env:"APNS"` // APNS_TOPIC, APNS_TEAM_ID, APNS_KEY_ID, APNS_KEY
+	FCM  fcm.Config  `toml:"fcm" env:"FCM"`   // FCM_CREDENTIALS, FCM_CHANNEL
+	WNS  wns.Config  `toml:"wns" env:"WNS"`   // WNS_TENANT_ID, WNS_CLIENT_ID, WNS_CLIENT_SECRET
 }
 ```
 

@@ -68,29 +68,29 @@ const (
 )
 
 // Config configures a Provider. Its tags let github.com/luminyra/conf and
-// YAML decoders fill it; Client and Now are set in code.
+// TOML decoders fill it; Client and Now are set in code.
 type Config struct {
 	// Credentials is the content of the service account key file that the
 	// Firebase console downloads, a JSON document with client_email and
 	// private_key. The account needs the Firebase Cloud Messaging API Admin
 	// role.
-	Credentials string `yaml:"credentials" json:"credentials" env:"CREDENTIALS" required:"true" secret:"true" usage:"service account key JSON"`
+	Credentials string `toml:"credentials" json:"credentials" env:"CREDENTIALS" required:"true" secret:"true" usage:"service account key JSON"`
 	// ProjectID is the Firebase project to send through. Empty uses the
 	// project_id of the credentials.
-	ProjectID string `yaml:"project_id" json:"project_id" env:"PROJECT_ID" usage:"Firebase project ID; empty uses the credentials'"`
+	ProjectID string `toml:"project_id" json:"project_id" env:"PROJECT_ID" usage:"Firebase project ID; empty uses the credentials'"`
 	// Channel is the default Android notification channel, overridden by
 	// Notification.Channel. Empty uses the app's default channel.
-	Channel string `yaml:"channel" json:"channel" env:"CHANNEL" usage:"default Android notification channel"`
+	Channel string `toml:"channel" json:"channel" env:"CHANNEL" usage:"default Android notification channel"`
 	// ValidateOnly asks FCM to check messages without delivering them.
-	ValidateOnly bool `yaml:"validate_only" json:"validate_only" env:"VALIDATE_ONLY" usage:"validate messages without sending them"`
+	ValidateOnly bool `toml:"validate_only" json:"validate_only" env:"VALIDATE_ONLY" usage:"validate messages without sending them"`
 	// Endpoint overrides the FCM server URL, for tests and proxies.
-	Endpoint string `yaml:"endpoint" json:"endpoint" env:"ENDPOINT" usage:"FCM server URL; empty uses fcm.googleapis.com"`
+	Endpoint string `toml:"endpoint" json:"endpoint" env:"ENDPOINT" usage:"FCM server URL; empty uses fcm.googleapis.com"`
 
 	// Client sends the requests. Nil selects a client with a 30-second
 	// timeout.
-	Client *http.Client `yaml:"-" json:"-"`
+	Client *http.Client `toml:"-" json:"-"`
 	// Now supplies the time. Nil uses time.Now.
-	Now func() time.Time `yaml:"-" json:"-"`
+	Now func() time.Time `toml:"-" json:"-"`
 }
 
 // serviceAccount holds the fields of a service account key file that a

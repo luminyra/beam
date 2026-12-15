@@ -63,26 +63,26 @@ const (
 )
 
 // Config configures a Provider. Its tags let github.com/luminyra/conf and
-// YAML decoders fill it; Client and Now are set in code.
+// TOML decoders fill it; Client and Now are set in code.
 type Config struct {
 	// TenantID is the Directory (tenant) ID of the Entra ID app
 	// registration. It is required unless TokenURL is set.
-	TenantID string `yaml:"tenant_id" json:"tenant_id" env:"TENANT_ID" usage:"Entra ID tenant ID"`
+	TenantID string `toml:"tenant_id" json:"tenant_id" env:"TENANT_ID" usage:"Entra ID tenant ID"`
 	// ClientID is the Application (client) ID, or the package SID for the
 	// legacy flow.
-	ClientID string `yaml:"client_id" json:"client_id" env:"CLIENT_ID" required:"true" usage:"Entra ID application ID, or package SID"`
+	ClientID string `toml:"client_id" json:"client_id" env:"CLIENT_ID" required:"true" usage:"Entra ID application ID, or package SID"`
 	// ClientSecret is the client secret of the app registration.
-	ClientSecret string `yaml:"client_secret" json:"client_secret" env:"CLIENT_SECRET" required:"true" secret:"true" usage:"client secret"`
+	ClientSecret string `toml:"client_secret" json:"client_secret" env:"CLIENT_SECRET" required:"true" secret:"true" usage:"client secret"`
 	// TokenURL overrides the token endpoint. Empty derives it from TenantID.
-	TokenURL string `yaml:"token_url" json:"token_url" env:"TOKEN_URL" usage:"token endpoint; empty uses the Entra ID tenant's"`
+	TokenURL string `toml:"token_url" json:"token_url" env:"TOKEN_URL" usage:"token endpoint; empty uses the Entra ID tenant's"`
 	// Scope overrides the requested scope. Empty means Scope.
-	Scope string `yaml:"scope" json:"scope" env:"SCOPE" usage:"OAuth scope; empty uses https://wns.windows.com/.default"`
+	Scope string `toml:"scope" json:"scope" env:"SCOPE" usage:"OAuth scope; empty uses https://wns.windows.com/.default"`
 
 	// Client sends the requests. Nil selects a client with a 30-second
 	// timeout.
-	Client *http.Client `yaml:"-" json:"-"`
+	Client *http.Client `toml:"-" json:"-"`
 	// Now supplies the time. Nil uses time.Now.
-	Now func() time.Time `yaml:"-" json:"-"`
+	Now func() time.Time `toml:"-" json:"-"`
 }
 
 // Validate reports every malformed setting. New applies the same checks.

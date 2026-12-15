@@ -85,42 +85,42 @@ const (
 
 // Config configures a Provider. Set Key, KeyID and TeamID for token-based
 // authentication, or Certificate for certificate-based authentication. Its
-// tags let github.com/luminyra/conf and YAML decoders fill it; Certificate,
+// tags let github.com/luminyra/conf and TOML decoders fill it; Certificate,
 // Client and Now are set in code.
 type Config struct {
 	// Topic is the app's bundle ID, with the suffix its push type needs,
 	// such as "com.example.chat" or "com.example.chat.voip".
-	Topic string `yaml:"topic" json:"topic" env:"TOPIC" required:"true" usage:"bundle ID, with a suffix such as .voip for PushKit"`
+	Topic string `toml:"topic" json:"topic" env:"TOPIC" required:"true" usage:"bundle ID, with a suffix such as .voip for PushKit"`
 	// TeamID is the 10-character Apple Developer team ID, the iss claim.
-	TeamID string `yaml:"team_id" json:"team_id" env:"TEAM_ID" usage:"Apple Developer team ID"`
+	TeamID string `toml:"team_id" json:"team_id" env:"TEAM_ID" usage:"Apple Developer team ID"`
 	// KeyID is the 10-character ID of the APNs key, the kid header.
-	KeyID string `yaml:"key_id" json:"key_id" env:"KEY_ID" usage:"APNs key ID"`
+	KeyID string `toml:"key_id" json:"key_id" env:"KEY_ID" usage:"APNs key ID"`
 	// Key is the content of the .p8 file: a PEM-encoded PKCS #8 P-256 key.
-	Key string `yaml:"key" json:"key" env:"KEY" secret:"true" usage:"PEM content of the APNs .p8 key"`
+	Key string `toml:"key" json:"key" env:"KEY" secret:"true" usage:"PEM content of the APNs .p8 key"`
 	// Development sends to the sandbox server, for apps signed with a
 	// development provisioning profile. A token from one environment is a
 	// BadDeviceToken in the other, which beam reports as Unregistered.
-	Development bool `yaml:"development" json:"development" env:"DEVELOPMENT" usage:"use the APNs sandbox"`
+	Development bool `toml:"development" json:"development" env:"DEVELOPMENT" usage:"use the APNs sandbox"`
 	// PushType overrides the push type, for example VoIP for a provider
 	// that sends to PushKit tokens. Empty selects Background for silent
 	// notifications and Alert for the others.
-	PushType PushType `yaml:"push_type" json:"push_type" env:"PUSH_TYPE" usage:"apns-push-type; empty chooses alert or background"`
+	PushType PushType `toml:"push_type" json:"push_type" env:"PUSH_TYPE" usage:"apns-push-type; empty chooses alert or background"`
 	// TokenRefresh is how often the provider token is replaced, between 20
 	// and 59 minutes. Zero means DefaultTokenRefresh.
-	TokenRefresh time.Duration `yaml:"token_refresh" json:"token_refresh" env:"TOKEN_REFRESH" usage:"provider token lifetime, 20m to 59m"`
+	TokenRefresh time.Duration `toml:"token_refresh" json:"token_refresh" env:"TOKEN_REFRESH" usage:"provider token lifetime, 20m to 59m"`
 	// Endpoint overrides the server URL, for tests and proxies.
-	Endpoint string `yaml:"endpoint" json:"endpoint" env:"ENDPOINT" usage:"server URL; empty selects production or the sandbox"`
+	Endpoint string `toml:"endpoint" json:"endpoint" env:"ENDPOINT" usage:"server URL; empty selects production or the sandbox"`
 
 	// Certificate authenticates with a TLS client certificate instead of a
 	// provider token. A certificate is tied to one app and environment and
 	// supports fewer push types than a token.
-	Certificate *tls.Certificate `yaml:"-" json:"-"`
+	Certificate *tls.Certificate `toml:"-" json:"-"`
 	// Client sends the requests. Nil selects a client that speaks only
 	// HTTP/2, with a 30-second timeout. When Certificate is also set, the
 	// client's *http.Transport is cloned to present it.
-	Client *http.Client `yaml:"-" json:"-"`
+	Client *http.Client `toml:"-" json:"-"`
 	// Now supplies the time. Nil uses time.Now.
-	Now func() time.Time `yaml:"-" json:"-"`
+	Now func() time.Time `toml:"-" json:"-"`
 }
 
 // Validate reports every malformed setting. New applies the same checks.
