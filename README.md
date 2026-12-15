@@ -1,4 +1,4 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/beam/logo-v4.webp" alt="A megaphone sending out sound waves." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/beam/logo-v5.webp" alt="An amber notification burst above a dark handset." width="96" height="96">
 
 # beam
 
