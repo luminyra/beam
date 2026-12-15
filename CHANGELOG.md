@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+Released as `v0.1.1`.
+
 - Bound shared token requests, round positive FCM and WNS TTLs up and support APNs certificate clients with an implicit transport.
 
 ## [0.1.0] - 2026-12-14
