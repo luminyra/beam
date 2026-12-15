@@ -347,3 +347,12 @@ func TestValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestShortTTL(t *testing.T) {
+	f := newFake(t)
+	p := newProvider(t, f)
+	p.Send(t.Context(), beam.Notification{Body: "b", TTL: time.Nanosecond}, f.channel())
+	if got := f.last().header.Get("X-WNS-TTL"); got != "1" {
+		t.Fatal(got)
+	}
+}

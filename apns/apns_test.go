@@ -516,3 +516,12 @@ func TestValidate(t *testing.T) {
 		t.Error("New accepted a custom RoundTripper with a certificate")
 	}
 }
+
+func TestImplicitTransport(t *testing.T) {
+	base := &http.Client{Timeout: 5 * time.Second}
+	cert := selfSigned(t)
+	c, err := newClient(base, &cert)
+	if err != nil || base.Transport != nil || c.Transport == http.DefaultTransport || c.Timeout != base.Timeout || len(c.Transport.(*http.Transport).TLSClientConfig.Certificates) != 1 {
+		t.Fatal(err)
+	}
+}

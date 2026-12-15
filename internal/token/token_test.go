@@ -200,3 +200,16 @@ func TestPostTransportErrors(t *testing.T) {
 		t.Errorf("truncated body: %v", err)
 	}
 }
+
+func TestBoundedFetch(t *testing.T) {
+	c := Cache{Fetch: func(ctx context.Context) (Token, error) {
+		d, ok := ctx.Deadline()
+		if !ok || time.Until(d) > 30*time.Second {
+			return Token{}, errors.New("no refresh timeout")
+		}
+		return Token{Value: "ok", Expires: time.Now().Add(time.Hour)}, nil
+	}}
+	if _, err := c.Get(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -406,7 +406,7 @@ func (p *Provider) message(n beam.Notification, tok string) message {
 	case n.TTL < 0:
 		m.Android.TTL = "0s"
 	case n.TTL > 0:
-		m.Android.TTL = strconv.FormatInt(int64(min(n.TTL, maxTTL).Round(time.Second)/time.Second), 10) + "s"
+		m.Android.TTL = strconv.FormatInt(int64(1+(min(n.TTL, maxTTL)-1)/time.Second), 10) + "s"
 	}
 	aps := map[string]any{}
 	if n.Silent {

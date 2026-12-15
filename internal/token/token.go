@@ -30,8 +30,7 @@ type Token struct {
 // value is not usable; set Fetch.
 type Cache struct {
 	// Fetch obtains a new token. It runs with a context that callers cannot
-	// cancel, so one impatient caller does not fail the others; bound it
-	// with an HTTP client timeout.
+	// cancel, with its own 30-second deadline.
 	Fetch func(ctx context.Context) (Token, error)
 	// Early is how long before expiry a token is replaced.
 	Early time.Duration
@@ -60,6 +59,8 @@ func (c *Cache) Get(ctx context.Context) (string, error) {
 		return tok.Value, nil
 	}
 	tok, err := c.flight.Do(ctx, struct{}{}, func(ctx context.Context) (Token, error) {
+		ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
 		tok, err := c.Fetch(ctx)
 		if err != nil {
 			return Token{}, err

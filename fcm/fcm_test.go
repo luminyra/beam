@@ -458,3 +458,13 @@ func TestValidate(t *testing.T) {
 }
 
 func bigInt(n int64) *big.Int { return big.NewInt(n) }
+
+func TestShortTTL(t *testing.T) {
+	f := newFake(t)
+	p := newProvider(t, f)
+	p.Send(t.Context(), beam.Notification{Body: "b", TTL: time.Nanosecond}, "reg-token")
+	data, _ := json.Marshal(f.last().body)
+	if !strings.Contains(string(data), `"ttl":"1s"`) {
+		t.Fatal(string(data))
+	}
+}

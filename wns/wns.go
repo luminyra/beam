@@ -176,7 +176,7 @@ func (p *Provider) Send(ctx context.Context, n beam.Notification, channel string
 		header.Set("X-WNS-Cache-Policy", "no-cache")
 	case n.TTL > 0:
 		header.Set("X-WNS-Cache-Policy", "cache")
-		header.Set("X-WNS-TTL", strconv.FormatInt(int64(n.TTL.Round(time.Second)/time.Second), 10))
+		header.Set("X-WNS-TTL", strconv.FormatInt(int64(1+(n.TTL-1)/time.Second), 10))
 	}
 	res, unauthorized := p.post(ctx, channel, header, body)
 	if unauthorized != "" {

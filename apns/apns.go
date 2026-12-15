@@ -203,14 +203,21 @@ func newClient(base *http.Client, cert *tls.Certificate) (*http.Client, error) {
 	var transport *http.Transport
 	if base != nil {
 		client = *base
+	} else {
+		client.Timeout = 30 * time.Second
+	}
+	if base != nil && base.Transport != nil {
 		t, ok := base.Transport.(*http.Transport)
 		if !ok {
 			return nil, errors.New("apns: a Client used with Certificate needs an *http.Transport")
 		}
 		transport = t.Clone()
 	} else {
-		client.Timeout = 30 * time.Second
-		transport = http.DefaultTransport.(*http.Transport).Clone()
+		t, ok := http.DefaultTransport.(*http.Transport)
+		if !ok {
+			return nil, errors.New("apns: default transport must be an *http.Transport")
+		}
+		transport = t.Clone()
 		// APNs speaks only HTTP/2; fail rather than fall back to HTTP/1.1.
 		transport.Protocols = new(http.Protocols)
 		transport.Protocols.SetHTTP2(true)
