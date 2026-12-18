@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-18
+
+Released as `v0.2.1`.
+
 ### Fixed
 
 - FCM and WNS keep sending with the cached access token when refreshing it shortly before expiry fails, trying the refresh again every 10 seconds, instead of failing every send until the refresh succeeds. The error is returned only once the token has expired.
