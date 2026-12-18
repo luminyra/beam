@@ -20,9 +20,22 @@ import (
 )
 
 // Sign returns header.claims.signature, with the header and claims
-// marshaled as JSON. The key must be an *ecdsa.PrivateKey on P-256 for
-// ES256 or an *rsa.PrivateKey for RS256; header must name the matching alg.
+// marshaled as JSON. The key's public key must be an ECDSA key on P-256 for
+// ES256 or an RSA key for RS256; header must name the matching alg. The key
+// may be any crypto.Signer, such as one backed by a KMS or an HSM, that
+// signs a SHA-256 digest: ASN.1 DER for ECDSA, PKCS #1 v1.5 for RSA.
 func Sign(key crypto.Signer, header, claims any) (string, error) {
+	var ec bool
+	switch pub := key.Public().(type) {
+	case *ecdsa.PublicKey:
+		if pub.Curve != elliptic.P256() {
+			return "", errors.New("jws: the ECDSA key is not on P-256")
+		}
+		ec = true
+	case *rsa.PublicKey:
+	default:
+		return "", errors.New("jws: unsupported key type")
+	}
 	h, err := json.Marshal(header, json.Deterministic(true))
 	if err != nil {
 		return "", err
@@ -34,22 +47,14 @@ func Sign(key crypto.Signer, header, claims any) (string, error) {
 	enc := base64.RawURLEncoding
 	input := enc.EncodeToString(h) + "." + enc.EncodeToString(c)
 	digest := sha256.Sum256([]byte(input))
-	var sig []byte
-	switch k := key.(type) {
-	case *ecdsa.PrivateKey:
-		der, err := ecdsa.SignASN1(rand.Reader, k, digest[:])
-		if err != nil {
+	sig, err := key.Sign(rand.Reader, digest[:], crypto.SHA256)
+	if err != nil {
+		return "", err
+	}
+	if ec {
+		if sig, err = rawSignature(sig); err != nil {
 			return "", err
 		}
-		if sig, err = rawSignature(der); err != nil {
-			return "", err
-		}
-	case *rsa.PrivateKey:
-		if sig, err = rsa.SignPKCS1v15(rand.Reader, k, crypto.SHA256, digest[:]); err != nil {
-			return "", err
-		}
-	default:
-		return "", errors.New("jws: unsupported key type")
 	}
 	return input + "." + enc.EncodeToString(sig), nil
 }

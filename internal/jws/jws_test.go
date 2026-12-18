@@ -115,6 +115,35 @@ func TestSignErrors(t *testing.T) {
 	}
 }
 
+// signer hides the concrete key type, as a KMS or HSM signer does.
+type signer struct{ crypto.Signer }
+
+func TestSignOpaqueSigner(t *testing.T) {
+	ecKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	token, err := Sign(signer{ecKey}, map[string]string{"alg": "ES256"}, map[string]string{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, input, sig := split(t, token)
+	digest := sha256.Sum256([]byte(input))
+	if len(sig) != 64 || !ecdsa.Verify(&ecKey.PublicKey, digest[:], new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])) {
+		t.Error("ES256 signature does not verify")
+	}
+	rsaKey, _ := rsa.GenerateKey(rand.Reader, 2048)
+	if token, err = Sign(signer{rsaKey}, map[string]string{"alg": "RS256"}, map[string]string{}); err != nil {
+		t.Fatal(err)
+	}
+	_, _, input, sig = split(t, token)
+	digest = sha256.Sum256([]byte(input))
+	if err := rsa.VerifyPKCS1v15(&rsaKey.PublicKey, crypto.SHA256, digest[:], sig); err != nil {
+		t.Error(err)
+	}
+	p384, _ := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
+	if _, err := Sign(signer{p384}, map[string]string{}, map[string]string{}); err == nil {
+		t.Error("a P-384 key was accepted")
+	}
+}
+
 func TestParseKeyForms(t *testing.T) {
 	ecKey, _ := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	sec1, _ := x509.MarshalECPrivateKey(ecKey)

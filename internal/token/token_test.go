@@ -3,12 +3,14 @@ package token
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -114,6 +116,45 @@ func TestCacheFetchError(t *testing.T) {
 	if _, err := c.Get(t.Context()); !errors.Is(err, boom) {
 		t.Errorf("err = %v", err)
 	}
+}
+
+// A failed refresh keeps the cached token in use until it expires, retrying
+// the refresh only every retryRefresh.
+func TestCacheRefreshFailureKeepsValidToken(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		boom := errors.New("boom")
+		var fetches atomic.Int32
+		var failing atomic.Bool
+		c := Cache{Early: 5 * time.Minute, Fetch: func(context.Context) (Token, error) {
+			fetches.Add(1)
+			if failing.Load() {
+				return Token{}, boom
+			}
+			return Token{Value: fmt.Sprint(fetches.Load()), Expires: time.Now().Add(time.Hour)}, nil
+		}}
+		get := func(want string, wantFetches int32) {
+			t.Helper()
+			if v, err := c.Get(t.Context()); v != want || err != nil {
+				t.Fatalf("Get = %q, %v, want %q", v, err, want)
+			}
+			if n := fetches.Load(); n != wantFetches {
+				t.Fatalf("fetched %d times, want %d", n, wantFetches)
+			}
+		}
+		get("1", 1)
+		failing.Store(true)
+		time.Sleep(56 * time.Minute) // within Early of expiry
+		get("1", 2)
+		get("1", 2) // no refresh before retryRefresh
+		time.Sleep(retryRefresh)
+		get("1", 3)
+		time.Sleep(4 * time.Minute) // expired
+		if _, err := c.Get(t.Context()); !errors.Is(err, boom) {
+			t.Fatalf("err = %v", err)
+		}
+		failing.Store(false)
+		get("5", 5)
+	})
 }
 
 func post(t *testing.T, status int, body string) (Token, error) {

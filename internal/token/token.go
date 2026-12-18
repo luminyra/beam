@@ -50,7 +50,14 @@ func (c *Cache) now() time.Time {
 	return time.Now()
 }
 
+// retryRefresh is how long a cached token that failed to refresh is used
+// before the refresh is tried again.
+const retryRefresh = 10 * time.Second
+
 // Get returns a cached token that is not about to expire, or fetches one.
+// When the fetch fails, a cached token that has not expired is returned
+// instead, and the fetch is tried again after retryRefresh; the error is
+// returned only when no such token remains.
 func (c *Cache) Get(ctx context.Context) (string, error) {
 	c.mu.Lock()
 	tok, refreshAt := c.cached, c.refreshAt
@@ -63,6 +70,14 @@ func (c *Cache) Get(ctx context.Context) (string, error) {
 		defer cancel()
 		tok, err := c.Fetch(ctx)
 		if err != nil {
+			c.mu.Lock()
+			if retry := c.now().Add(retryRefresh); c.cached.Value != "" {
+				if c.cached.Expires.Before(retry) {
+					retry = c.cached.Expires
+				}
+				c.refreshAt = retry
+			}
+			c.mu.Unlock()
 			return Token{}, err
 		}
 		// Replace the token Early before it expires, or halfway through its
@@ -74,6 +89,14 @@ func (c *Cache) Get(ctx context.Context) (string, error) {
 		c.mu.Unlock()
 		return tok, nil
 	})
+	if err != nil {
+		c.mu.Lock()
+		cached := c.cached
+		c.mu.Unlock()
+		if cached.Value != "" && c.now().Before(cached.Expires) {
+			return cached.Value, nil
+		}
+	}
 	return tok.Value, err
 }
 
