@@ -333,6 +333,8 @@ func TestErrorMapping(t *testing.T) {
 		{"sender mismatch", 403, fcmError(403, "PERMISSION_DENIED", "SENDER_ID_MISMATCH", ""), nil, beam.Failed, "SENDER_ID_MISMATCH", 0},
 		{"quota", 429, fcmError(429, "RESOURCE_EXHAUSTED", "QUOTA_EXCEEDED", ""), nil, beam.Retryable, "QUOTA_EXCEEDED", time.Minute},
 		{"quota retry-after", 429, fcmError(429, "RESOURCE_EXHAUSTED", "QUOTA_EXCEEDED", ""), []string{"Retry-After", "90"}, beam.Retryable, "QUOTA_EXCEEDED", 90 * time.Second},
+		{"quota retry-after zero", 429, fcmError(429, "RESOURCE_EXHAUSTED", "QUOTA_EXCEEDED", ""), []string{"Retry-After", "0"}, beam.Retryable, "QUOTA_EXCEEDED", 0},
+		{"quota malformed retry-after", 429, fcmError(429, "RESOURCE_EXHAUSTED", "QUOTA_EXCEEDED", ""), []string{"Retry-After", "1.5"}, beam.Retryable, "QUOTA_EXCEEDED", time.Minute},
 		{"unavailable", 503, fcmError(503, "UNAVAILABLE", "UNAVAILABLE", ""), []string{"Retry-After", "7"}, beam.Retryable, "UNAVAILABLE", 7 * time.Second},
 		{"internal", 500, fcmError(500, "INTERNAL", "INTERNAL", ""), nil, beam.Retryable, "INTERNAL", 0},
 		{"apns auth", 401, fcmError(401, "UNAUTHENTICATED", "THIRD_PARTY_AUTH_ERROR", ""), nil, beam.Failed, "THIRD_PARTY_AUTH_ERROR", 0},

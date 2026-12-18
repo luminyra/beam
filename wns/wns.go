@@ -224,7 +224,7 @@ func (p *Provider) post(ctx context.Context, channel string, header http.Header,
 		// An expired access token, throttling (406 or channelthrottled),
 		// or a server error.
 		res.Status = beam.Retryable
-		res.RetryAfter = wire.RetryAfter(resp.Header, p.now())
+		res.RetryAfter, _ = wire.RetryAfter(resp.Header, p.now())
 	default:
 		// 400, 403 (credentials of another app), 405, 413.
 		res.Status = beam.Failed

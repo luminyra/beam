@@ -14,24 +14,31 @@ import (
 
 func TestRetryAfter(t *testing.T) {
 	now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
-	cases := map[string]time.Duration{
-		"":                              0,
-		"30":                            30 * time.Second,
-		" 5 ":                           5 * time.Second,
-		"0":                             0,
-		"-3":                            0,
-		"9999999":                       24 * time.Hour,
-		"soon":                          0,
-		"Mon, 14 Dec 2026 12:01:00 GMT": time.Minute,
-		"Mon, 14 Dec 2026 11:00:00 GMT": 0,
+	type want struct {
+		wait time.Duration
+		ok   bool
 	}
-	for v, want := range cases {
+	cases := map[string]want{
+		"":                              {0, false},
+		"30":                            {30 * time.Second, true},
+		" 5 ":                           {5 * time.Second, true},
+		"0":                             {0, true},
+		"-3":                            {0, false},
+		"+5":                            {0, false},
+		"9999999":                       {24 * time.Hour, true},
+		"99999999999999999999":          {24 * time.Hour, true},
+		"soon":                          {0, false},
+		"Mon, 14 Dec 2026 12:01:00 GMT": {time.Minute, true},
+		"Mon, 14 Dec 2026 11:00:00 GMT": {0, true},
+		"Mon, 13 Dec 2027 12:00:00 GMT": {24 * time.Hour, true},
+	}
+	for v, w := range cases {
 		h := http.Header{}
 		if v != "" {
 			h.Set("Retry-After", v)
 		}
-		if got := RetryAfter(h, now); got != want {
-			t.Errorf("RetryAfter(%q) = %v, want %v", v, got, want)
+		if got, ok := RetryAfter(h, now); got != w.wait || ok != w.ok {
+			t.Errorf("RetryAfter(%q) = %v, %v, want %v, %v", v, got, ok, w.wait, w.ok)
 		}
 	}
 }

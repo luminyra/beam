@@ -334,7 +334,7 @@ func (p *Provider) Send(ctx context.Context, n beam.Notification, token string) 
 	res.Err = &beam.Error{Provider: "apns", StatusCode: resp.StatusCode, Reason: reply.Reason}
 	res.Status = classify(resp.StatusCode, reply.Reason)
 	if res.Status == beam.Retryable {
-		res.RetryAfter = wire.RetryAfter(resp.Header, p.now())
+		res.RetryAfter, _ = wire.RetryAfter(resp.Header, p.now())
 	}
 	if reply.Reason == "ExpiredProviderToken" && bearer != "" {
 		p.expire(bearer)

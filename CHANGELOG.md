@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- APNs, FCM and WNS read `Retry-After` with `resil.ParseRetryAfter` from resil v0.7.0, still capped at 24 hours. Delay-seconds must be plain digits, so a value such as `+5` is now ignored. An explicit `Retry-After: 0` or a past date counts as given: after FCM `QUOTA_EXCEEDED` it no longer falls back to the one-minute minimum.
+
 ## [0.2.1] - 2026-12-18
 
 Released as `v0.2.1`.

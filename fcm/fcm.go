@@ -279,8 +279,9 @@ func (p *Provider) post(ctx context.Context, body []byte, tok string) (res beam.
 	e := &beam.Error{Provider: "fcm", StatusCode: resp.StatusCode, Reason: reply.reason(), Message: reply.Error.Message}
 	res = beam.Result{Token: tok, Status: classify(resp.StatusCode, &reply), Err: e}
 	if res.Status == beam.Retryable {
-		res.RetryAfter = wire.RetryAfter(resp.Header, p.now())
-		if res.RetryAfter == 0 && e.Reason == "QUOTA_EXCEEDED" {
+		var given bool
+		res.RetryAfter, given = wire.RetryAfter(resp.Header, p.now())
+		if !given && e.Reason == "QUOTA_EXCEEDED" {
 			res.RetryAfter = quotaRetry
 		}
 	}

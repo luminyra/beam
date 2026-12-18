@@ -6,12 +6,11 @@ import (
 	"errors"
 	"io"
 	"net/http"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/luminyra/beam"
 	"github.com/luminyra/beam/internal/token"
+	"github.com/luminyra/resil"
 )
 
 // MaxBody bounds the error responses the providers read.
@@ -24,24 +23,15 @@ func ReadBody(resp *http.Response) []byte {
 	return body
 }
 
-// RetryAfter parses a Retry-After header given in seconds or as an HTTP
-// date (RFC 9110, section 10.2.3). It returns zero when the header is
-// absent, malformed or in the past.
-func RetryAfter(h http.Header, now time.Time) time.Duration {
-	v := strings.TrimSpace(h.Get("Retry-After"))
-	if v == "" {
-		return 0
-	}
-	if seconds, err := strconv.ParseInt(v, 10, 64); err == nil {
-		if seconds <= 0 {
-			return 0
-		}
-		return time.Duration(min(seconds, int64(24*time.Hour/time.Second))) * time.Second
-	}
-	if at, err := http.ParseTime(v); err == nil && at.After(now) {
-		return at.Sub(now)
-	}
-	return 0
+// MaxRetryAfter caps the Retry-After a provider reports.
+const MaxRetryAfter = 24 * time.Hour
+
+// RetryAfter parses a Retry-After header with resil.ParseRetryAfter, capped
+// at MaxRetryAfter. ok is false when the header is absent or malformed; a
+// zero wait with ok true means the service asked for no delay.
+func RetryAfter(h http.Header, now time.Time) (wait time.Duration, ok bool) {
+	wait, ok = resil.ParseRetryAfter(h.Get("Retry-After"), now)
+	return min(wait, MaxRetryAfter), ok
 }
 
 // Transport classifies an error from http.Client.Do or a token source. A
