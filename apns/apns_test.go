@@ -400,7 +400,11 @@ func TestTransportFailure(t *testing.T) {
 func TestSigningFailure(t *testing.T) {
 	s := newServer(t, false)
 	p, _, _ := newProvider(t, s)
-	p.key = &ecdsa.PrivateKey{Curve: elliptic.P256(), X: big.NewInt(1), Y: big.NewInt(1), D: big.NewInt(0)} // cannot sign
+	key, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader) // ES256 signs with P-256 alone
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.key = key
 	res := p.Send(t.Context(), beam.Notification{}, deviceToken)
 	if e, _ := res.Err.(*beam.Error); res.Status != beam.Failed || e == nil || e.Reason != "InvalidProviderToken" {
 		t.Errorf("result = %+v", res)
