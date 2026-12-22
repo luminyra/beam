@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `platforms.Config` holds the optional configurations of APNs, its sandbox, FCM and WNS. `Router` opens a `beam.Router` with a sender for each one in use, named `apns`, `apns_sandbox`, `fcm` and `wns`; `Validate` reports malformed settings by field, and `Configured` whether any service is in use. The package imports every provider; `beam` and the provider packages do not import it.
+
 ### Changed
 
 - `Router` waits for a result's `RetryAfter` through `resil.Retry.WaitFor` instead of a timer of its own. The waits are as long as before, and `Retry.OnRetry` now gets the whole wait instead of only the backoff. `Retry.WaitFor` is ignored, like `Retry.Retryable`.

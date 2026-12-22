@@ -35,7 +35,7 @@ The Android vendor channels used on phones sold in China (Huawei, Honor, Xiaomi,
 go get github.com/luminyra/beam
 ```
 
-Requires Go 1.27 or later. The module imports the standard library and four Luminyra modules: `conc`, `errs`, `resil` and `veto`. The providers live in the same module as `beam/apns`, `beam/fcm` and `beam/wns`.
+Requires Go 1.27 or later. The module imports the standard library and four Luminyra modules: `conc`, `errs`, `resil` and `veto`. The providers live in the same module as `beam/apns`, `beam/fcm` and `beam/wns`; import only those you use.
 
 ## Getting started
 
@@ -162,6 +162,29 @@ type Config struct {
 | `fcm` | `Credentials`, the service account key JSON | `ProjectID` defaults to the credentials' project. `Channel` sets the default Android notification channel. |
 | `wns` | `TenantID`, `ClientID` and `ClientSecret` of a Microsoft Entra ID app registration | For a UWP app registered in Partner Center, set `TokenURL: wns.LegacyTokenURL`, `Scope: wns.LegacyScope` and the package SID as `ClientID`. |
 
+### Open a router from configuration
+
+`beam/platforms` does this for a service that takes all the push services of an app from its configuration. Each one is optional, and one left out gets no sender:
+
+```go
+type App struct {
+	ID   string           `toml:"id"`
+	Push platforms.Config `toml:"push"` // tables push.apns, push.apns_sandbox, push.fcm, push.wns
+}
+
+if app.Push.Configured() {
+	router, err := app.Push.Router()
+	if err != nil {
+		return err
+	}
+	router.Retry = &resil.Retry{Attempts: 3, Delay: 500 * time.Millisecond}
+}
+```
+
+The senders are named `platforms.APNs` (`"apns"`), `platforms.APNsSandbox` (`"apns_sandbox"`), `platforms.FCM` (`"fcm"`) and `platforms.WNS` (`"wns"`). `apns_sandbox` always uses Apple's sandbox server, so one service can reach both production and development builds. `Validate` reports malformed settings by field, such as `apns.topic`. The fields are pointers, which `conf` does not fill from the environment; use the providers' own `Config` for that.
+
+The package imports every provider. To send through one service only, import its package and make the `Router` yourself, as in [Getting started](#getting-started).
+
 ### Add another push service
 
 A provider is any `beam.Sender`: a method that sends one notification to one token and classifies the response.
@@ -196,6 +219,7 @@ Shared token refreshes have a 30-second deadline. FCM and WNS round positive TTL
 | Send through APNs | `apns.New`, `apns.Config`, `apns.PushType` (`Alert`, `Background`, `VoIP`) |
 | Send through FCM | `fcm.New`, `fcm.Config` |
 | Send through WNS | `wns.New`, `wns.Config`, `wns.LegacyTokenURL`, `wns.LegacyScope` |
+| Open a router from configuration | `platforms.Config`, `Config.Router`, `Config.Validate`, `Config.Configured` |
 | Add a push service | `Sender`, `SenderFunc` |
 
 ## Development

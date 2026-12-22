@@ -13,6 +13,8 @@
 //
 // A [Router] sends to many [Target] values at once, choosing each target's
 // Sender by provider name, with bounded concurrency and optional retries.
+// Package github.com/luminyra/beam/platforms opens one from the
+// configuration of all three services.
 //
 // # Results
 //
