@@ -57,8 +57,9 @@ type Router struct {
 	Concurrency int
 
 	// Retry, when set, sends again to targets whose result is Retryable,
-	// with its backoff between attempts. Nil sends once. Only Retryable
-	// results are retried; Retry.Retryable is ignored.
+	// waiting its backoff or the result's RetryAfter, whichever is longer.
+	// Nil sends once. Only Retryable results are retried; Retry.Retryable and
+	// Retry.WaitFor are ignored.
 	Retry *resil.Retry
 
 	// MaxRetryAfter caps the Retry-After a retry waits for. A longer
@@ -113,28 +114,18 @@ func (r *Router) send(ctx context.Context, n Notification, target Target) Result
 		return once(ctx)
 	}
 	retry := *r.Retry
-	retry.Retryable = func(err error) bool { return errors.Is(err, errRetryable) }
 	maxWait := r.MaxRetryAfter
 	if maxWait <= 0 {
 		maxWait = DefaultMaxRetryAfter
 	}
-	var (
-		last      Result
-		at        time.Time // when last was received
-		attempted bool
-	)
+	var last Result
+	attempted := false
+	retry.Retryable = func(err error) bool { return errors.Is(err, errRetryable) }
+	retry.WaitFor = func(attempt int, _ error) (time.Duration, bool) {
+		return max(retry.Backoff(attempt), last.RetryAfter), true
+	}
 	res, err := retry.Get(ctx, func(ctx context.Context) (Result, error) {
-		if wait := last.RetryAfter - time.Since(at); attempted && wait > 0 {
-			// The backoff has already waited part of the Retry-After.
-			timer := time.NewTimer(wait)
-			select {
-			case <-timer.C:
-			case <-ctx.Done():
-				timer.Stop()
-				return last, context.Cause(ctx)
-			}
-		}
-		last, at, attempted = once(ctx), time.Now(), true
+		last, attempted = once(ctx), true
 		switch {
 		case last.Status != Retryable:
 			return last, nil

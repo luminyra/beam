@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `Router` waits for a result's `RetryAfter` through `resil.Retry.WaitFor` instead of a timer of its own. The waits are as long as before, and `Retry.OnRetry` now gets the whole wait instead of only the backoff. `Retry.WaitFor` is ignored, like `Retry.Retryable`.
+
 ## [0.3.0] - 2026-12-18
 
 Released as `v0.3.0`.

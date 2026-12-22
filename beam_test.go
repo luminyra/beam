@@ -250,6 +250,27 @@ func TestRouterHonorsRetryAfter(t *testing.T) {
 	})
 }
 
+func TestRouterReportsTheWholeWait(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		sender, _ := flaky(beam.Result{Status: beam.Retryable, RetryAfter: 10 * time.Second}, beam.Result{Status: beam.Retryable})
+		var waits []time.Duration
+		r := beam.Router{Senders: map[string]beam.Sender{"x": sender}, Retry: &resil.Retry{
+			Delay:   time.Second,
+			OnRetry: func(_ int, _ error, wait time.Duration) { waits = append(waits, wait) },
+		}}
+		start := time.Now()
+		rs := r.Send(t.Context(), beam.Notification{}, beam.Target{Provider: "x", Token: "t"})
+		if !rs[0].OK() || time.Since(start) != 12*time.Second {
+			t.Errorf("result = %+v after %v", rs[0], time.Since(start))
+		}
+		// The Retry-After is longer than the first backoff; the second
+		// result has none, so its backoff applies.
+		if !slices.Equal(waits, []time.Duration{10 * time.Second, 2 * time.Second}) {
+			t.Errorf("OnRetry waits = %v", waits)
+		}
+	})
+}
+
 func TestRouterStopsOnLongRetryAfter(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		sender, calls := flaky(beam.Result{Status: beam.Retryable, RetryAfter: 2 * time.Minute})

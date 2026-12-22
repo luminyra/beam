@@ -119,7 +119,7 @@ router := beam.Router{
 }
 ```
 
-Only `Retryable` results are retried. When the service sends `Retry-After`, the next attempt waits at least that long. A `Retry-After` longer than `MaxRetryAfter` (one minute by default) ends the retries and returns the result, so that a queue can reschedule the send instead of holding a goroutine.
+Only `Retryable` results are retried. When the service sends `Retry-After`, the next attempt waits at least that long, and `Retry.OnRetry` gets that wait. `Retry.Retryable` and `Retry.WaitFor` are ignored. A `Retry-After` longer than `MaxRetryAfter` (one minute by default) ends the retries and returns the result, so that a queue can reschedule the send instead of holding a goroutine.
 
 ### Ring a phone for a call
 
