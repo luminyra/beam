@@ -110,7 +110,7 @@ func parseCredentials(s string) (serviceAccount, *rsa.PrivateKey, error) {
 		return sa, nil, errors.New("must be a service account key JSON document")
 	}
 	if sa.Type != "" && sa.Type != "service_account" {
-		return sa, nil, fmt.Errorf("type is %q, not service_account", sa.Type)
+		return sa, nil, errors.New("type is not service_account") // without the value: it is in the credentials.
 	}
 	if sa.ClientEmail == "" {
 		return sa, nil, errors.New("client_email is missing")

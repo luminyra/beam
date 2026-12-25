@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- fcm: the error about credentials of another type than `service_account` no longer quotes the type.
+
 ## [0.4.0] - 2026-12-23
 
 Released as `v0.4.0`.

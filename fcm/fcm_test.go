@@ -446,7 +446,7 @@ func TestValidate(t *testing.T) {
 	for name, cfg := range cases {
 		field, _, _ := strings.Cut(name, ":")
 		err := cfg.Validate()
-		if err == nil || !strings.Contains(err.Error(), field) {
+		if err == nil || !strings.Contains(err.Error(), field) || strings.Contains(err.Error(), "authorized_user") {
 			t.Errorf("%s: Validate() = %v", name, err)
 		}
 		if _, err := New(cfg); err == nil {
