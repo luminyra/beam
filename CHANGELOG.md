@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-29
+
+Released as `v0.4.2`.
+
+### Dependencies
+
+- [`beam`](https://github.com/luminyra/beam/compare/v0.4.1...v0.4.2) updates its Go module dependencies, including `conc v0.6.0`, `resil v0.8.1`, `veto v0.4.1`.
+
 ## [0.4.1] - 2026-12-27
 
 Released as `v0.4.1`.
